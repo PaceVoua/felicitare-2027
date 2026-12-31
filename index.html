@@ -45,7 +45,8 @@ const SEMNATURI = ["Cu drag, Silvia", "Cu gânduri bune, Silvia Bobonete", "Silv
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:linear-gradient(#0e0929,#1d1550 48%,#46318c 88%,#5d419c);background-attachment:fixed;color:#fff;font:17px/1.4 "Alegreya Sans",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-#cer,#oras{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cer,#foc,#oras{position:fixed;inset:0;width:100%;height:100%;display:block}
+#foc{pointer-events:none}#foc.fata-ta{z-index:2}
 #oras{top:auto;bottom:0;height:24vh}
 button{font:700 17px/1 "Alegreya Sans",sans-serif;cursor:pointer;color:inherit;border:0;background:none}
 :focus-visible{outline:3px solid #fff;outline-offset:4px}
@@ -83,7 +84,7 @@ h1{font:400 clamp(27px,min(7.6vw,5.4svh),50px)/1.1 "Yeseva One",serif;text-align
 .butoane{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;visibility:hidden;opacity:0;transition:opacity .6s 1.2s}
 .butoane button{min-height:46px;padding:0 20px;border-radius:23px}
 #mai{background:var(--auriu);color:#291d5e}#iar{box-shadow:inset 0 0 0 1.5px #ffffff8c;background:#1d1550d9}
-.suna .indemn{opacity:0}.gata .butoane{visibility:visible;opacity:1}
+.indemn{pointer-events:none}.suna .indemn{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.butoane{position:relative;z-index:1}.gata .butoane{visibility:visible;opacity:1}
 #sunet{position:fixed;z-index:3;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:#1d155099;display:grid;place-items:center}
 #sunet svg{width:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #sunet[aria-pressed=false] .unde,#sunet[aria-pressed=true] .taiat{display:none}
@@ -93,6 +94,7 @@ h1{font:400 clamp(27px,min(7.6vw,5.4svh),50px)/1.1 "Yeseva One",serif;text-align
 </head>
 <body>
 <canvas id="cer" aria-hidden="true"></canvas>
+<canvas id="foc" aria-hidden="true"></canvas>
 <svg id="oras" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 240" aria-hidden="true"></svg>
 <main id="tot">
   <h1 id="titlu" aria-live="polite">Un cadou te așteaptă</h1>
@@ -157,24 +159,24 @@ $('folie').innerHTML=raze(92,94,44,16)+raze(415,84,34,14)+raze(80,470,32,14)+raz
 }
 
 /* Cerul: stele și artificii */
-const cv=$('cer'),g=cv.getContext('2d');let W,H,stele=[],sc=[],ra=0,ultim=0;
-const marime=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+const cv=$('cer'),g=cv.getContext('2d'),cf=$('foc'),q=cf.getContext('2d');let W,H,stele=[],sc=[],ra=0,ultim=0;
+const marime=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const[c,x]of[[cv,g],[cf,q]]){c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
   stele=Array.from({length:Math.round(W*H/7000)},()=>[Math.random()*W,Math.random()*H*.75,.5+Math.random()*1.1,Math.random()*6]);if(!ra)cadru(0,1)};
-const CULORI=['#f0ca7a','#fff3d2','#b9a2ff','#ff9ec4','#8fd0ff'];
+const CULORI=['#f0b83f','#ffdf8a','#9a76ff','#ff5f9e','#3fa9f5'];
 function explozie(x,y,m=1){const c=CULORI[Math.random()*CULORI.length|0],n=70*m|0,v=Math.min(W,560)*.0062*m;
-  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,k=v*(i%3?1:.55)*(.85+Math.random()*.2);sc.push({x,y,px:x,py:y,vx:Math.cos(a)*k*60,vy:Math.sin(a)*k*60,t:0,d:1.3+Math.random()*.7,c:i%3?c:'#fff3d2'})}
+  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,k=v*(i%3?1:.55)*(.85+Math.random()*.2);sc.push({x,y,px:x,py:y,vx:Math.cos(a)*k*60,vy:Math.sin(a)*k*60,t:0,d:1.3+Math.random()*.7,c:i%3?c:'#f0b83f'})}
   poc(x/W);porneste()}
 function cadru(t,static_){const dt=Math.min(.04,(t-ultim)/1000||.016);ultim=t;g.clearRect(0,0,W,H);
   g.fillStyle='#fff';for(const s of stele){g.globalAlpha=.35+.35*Math.sin(s[3]+t/900);g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()}
-  g.globalCompositeOperation='lighter';g.lineCap='round';
+  g.globalAlpha=1;q.clearRect(0,0,W,H);q.lineCap='round';
   for(const p of sc){p.t+=dt;const f=Math.pow(.18,dt);p.vx*=f;p.vy=p.vy*f+70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.px+=(p.x-p.px)*.16;p.py+=(p.y-p.py)*.16;
-    g.globalAlpha=Math.max(0,1-p.t/p.d);g.strokeStyle=p.c;g.lineWidth=2.200;g.beginPath();g.moveTo(p.px,p.py);g.lineTo(p.x,p.y+.1);g.stroke()}
-  sc=sc.filter(p=>p.t<p.d);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    q.globalAlpha=Math.max(0,1-p.t/p.d);q.strokeStyle=p.c;q.lineWidth=2.600;q.beginPath();q.moveTo(p.px,p.py);q.lineTo(p.x,p.y+.1);q.stroke()}
+  sc=sc.filter(p=>p.t<p.d);q.globalAlpha=1;
   if(!static_)ra=(!lin||sc.length)&&!document.hidden?requestAnimationFrame(cadru):0}
 const porneste=()=>{if(!ra)ra=requestAnimationFrame(cadru)};
 addEventListener('resize',marime);document.addEventListener('visibilitychange',()=>document.hidden||porneste());
 marime();if(!lin)porneste();
-const salva=n=>{for(let i=0;i<n;i++)dupa(i*330+Math.random()*120,()=>explozie(W*(.1+.8*Math.random()),H*(.07+.25*Math.random()),.8+Math.random()*.5))};
+const salva=(n,jos=.25)=>{for(let i=0;i<n;i++)dupa(i*330+Math.random()*120,()=>explozie(W*(.1+.8*Math.random()),H*(.07+jos*Math.random()),.8+Math.random()*.5))};
 
 /* Sunet sintetizat, fără fișiere externe */
 let ac,iesire,cuSunet=true;
@@ -195,15 +197,15 @@ function numara(){const t0=performance.now(),dur=3400;let n=0,luna=0,prag=LUNI[0
   const pas=t=>{const u=Math.min(1,(t-t0)/dur),tinta=Math.round(365*u);while(n<tinta){buline[n++].classList.add('da');if(n===prag){clopot(NOTE[luna],.13,1.1);prag+=LUNI[++luna]||0}}
     $('contor').textContent=zile(n);if(u<1)numar=requestAnimationFrame(pas);else final()};numar=requestAnimationFrame(pas)}
 function final(){$('tot').classList.add('gata');$('pagina').inert=false;titlu('Un an nou-nouț');[1047,1319,1568,2093].forEach((f,i)=>dupa(i*90,()=>clopot(f,.17,2.6)));if(!lin)salva(9)}
-function deschide(){if(pornit)return;pornit=true;audio();masoara();const c=$('tot').classList;c.add('suna');$('coperta').tabIndex=-1;
+function deschide(){if(pornit)return;pornit=true;ceasuri.forEach(clearTimeout);ceasuri=[];audio();masoara();const c=$('tot').classList;c.add('suna');$('coperta').tabIndex=-1;
   if(lin){c.add('deschisa');buline.forEach(b=>{b.style.transform='none';b.classList.add('da')});$('contor').textContent=zile(365);final();return}
   dupa(1050,()=>{clopot(392,.32,3.5);clopot(196,.2,4)});
   dupa(1350,()=>c.add('deschisa'));
   dupa(3000,()=>{buline.forEach((b,i)=>{b.style.transitionDelay=(i%23)*12+'ms';b.style.transform='none'});clopot(784,.12)});
   dupa(4350,()=>{buline.forEach(b=>b.style.transitionDelay='');numara()})}
-function reia(){ceasuri.forEach(clearTimeout);ceasuri=[];cancelAnimationFrame(numar);sc=[];$('tot').className='';$('pagina').inert=true;$('coperta').tabIndex=0;$('coperta').focus({preventScroll:true});
+function reia(){ceasuri.forEach(clearTimeout);ceasuri=[];cancelAnimationFrame(numar);sc=[];cf.classList.remove('fata-ta');$('tot').className='';$('pagina').inert=true;$('coperta').tabIndex=0;$('coperta').focus({preventScroll:true});
   buline.forEach((b,i)=>{b.classList.remove('da');b.style.transform=start[i]});$('contor').textContent='0 zile';$('titlu').style.opacity=1;$('titlu').textContent='Un cadou te așteaptă';pornit=false}
-$('coperta').onclick=deschide;$('iar').onclick=reia;$('mai').onclick=()=>{audio();salva(6)};
+$('coperta').onclick=deschide;$('iar').onclick=()=>{reia();dupa(lin?700:1900,deschide)};$('mai').onclick=()=>{audio();cf.classList.add('fata-ta');salva(8,.6)};
 document.addEventListener('pointerdown',e=>{if($('tot').classList.contains('gata')&&!e.target.closest('button,.pagina,.alege'))explozie(e.clientX,e.clientY)});
 
 /* Statistici anonime (GoatCounter). Sursa vine din link: ?de=wa sau ?de=email */
